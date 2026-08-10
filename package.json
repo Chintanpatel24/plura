@@ -1,0 +1,27 @@
+{
+  "name": "zana",
+  "version": "1.0.0",
+  "description": "Lightweight real-time collaborative canvas: notes, workflows, mind-maps, nested sub-boards. Self-hosted, file-based, no database.",
+  "main": "server.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js",
+    "tunnel": "cloudflared tunnel --url http://localhost:3000"
+  },
+  "keywords": [
+    "whiteboard",
+    "collaboration",
+    "realtime",
+    "mindmap",
+    "flowchart",
+    "websocket",
+    "self-hosted"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "ws": "^8.18.0"
+  }
+}

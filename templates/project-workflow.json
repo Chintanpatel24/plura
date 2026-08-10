@@ -1,0 +1,29 @@
+{
+  "name": "Project Workflow",
+  "objects": [
+    { "id": "tpw-t1", "type": "text", "x": -260, "y": -400, "w": 400, "h": 44, "color": "#26262e", "by": "", "text": "Project workflow", "size": 34 },
+
+    { "id": "tpw-a", "type": "flow", "variant": "terminator", "x": -180, "y": -320, "w": 150, "h": 54, "color": "", "by": "", "text": "Kickoff" },
+    { "id": "tpw-b", "type": "flow", "variant": "process", "x": -480, "y": -190, "w": 170, "h": 70, "color": "", "by": "", "text": "Research the problem" },
+    { "id": "tpw-c", "type": "flow", "variant": "process", "x": -60, "y": -190, "w": 190, "h": 70, "color": "", "by": "", "text": "Design the solution" },
+    { "id": "tpw-d", "type": "flow", "variant": "decision", "x": -45, "y": -55, "w": 150, "h": 110, "color": "", "by": "", "text": "Stakeholder review" },
+    { "id": "tpw-e", "type": "flow", "variant": "process", "x": -250, "y": 150, "w": 150, "h": 70, "color": "", "by": "", "text": "Build it" },
+    { "id": "tpw-f", "type": "flow", "variant": "decision", "x": -235, "y": 275, "w": 130, "h": 100, "color": "", "by": "", "text": "Passes QA?" },
+    { "id": "tpw-g", "type": "flow", "variant": "process", "x": -420, "y": 290, "w": 130, "h": 60, "color": "", "by": "", "text": "Fix issues" },
+    { "id": "tpw-h", "type": "flow", "variant": "terminator", "x": -185, "y": 460, "w": 130, "h": 54, "color": "", "by": "", "text": "Ship it" },
+
+    { "id": "tpw-n1", "type": "note", "x": 200, "y": -320, "w": 230, "h": 170, "color": "#ffe58a", "by": "", "text": "Tip: drag with the connector tool (C) from any shape to link steps. Double-click a connector to label it." },
+    { "id": "tpw-n2", "type": "note", "x": 200, "y": -110, "w": 230, "h": 170, "color": "#cde4ff", "by": "", "text": "Press B for a sub-board portal if this flow gets too big — split it into detail boards." },
+
+    { "id": "tpw-k1", "type": "connector", "from": "tpw-a", "to": "tpw-b", "style": "elbow", "label": "", "x": 0, "y": 0, "w": 0, "h": 0, "color": "#7a7f96", "by": "" },
+    { "id": "tpw-k2", "type": "connector", "from": "tpw-a", "to": "tpw-c", "style": "elbow", "label": "", "x": 0, "y": 0, "w": 0, "h": 0, "color": "#7a7f96", "by": "" },
+    { "id": "tpw-k3", "type": "connector", "from": "tpw-b", "to": "tpw-c", "style": "elbow", "label": "", "x": 0, "y": 0, "w": 0, "h": 0, "color": "#7a7f96", "by": "" },
+    { "id": "tpw-k4", "type": "connector", "from": "tpw-c", "to": "tpw-d", "style": "elbow", "label": "", "x": 0, "y": 0, "w": 0, "h": 0, "color": "#7a7f96", "by": "" },
+    { "id": "tpw-k5", "type": "connector", "from": "tpw-d", "to": "tpw-e", "style": "elbow", "label": "Yes", "x": 0, "y": 0, "w": 0, "h": 0, "color": "#7a7f96", "by": "" },
+    { "id": "tpw-k6", "type": "connector", "from": "tpw-d", "to": "tpw-c", "style": "elbow", "label": "No", "x": 0, "y": 0, "w": 0, "h": 0, "color": "#7a7f96", "by": "" },
+    { "id": "tpw-k7", "type": "connector", "from": "tpw-e", "to": "tpw-f", "style": "elbow", "label": "", "x": 0, "y": 0, "w": 0, "h": 0, "color": "#7a7f96", "by": "" },
+    { "id": "tpw-k8", "type": "connector", "from": "tpw-f", "to": "tpw-g", "style": "elbow", "label": "No", "x": 0, "y": 0, "w": 0, "h": 0, "color": "#7a7f96", "by": "" },
+    { "id": "tpw-k9", "type": "connector", "from": "tpw-g", "to": "tpw-e", "style": "elbow", "label": "", "x": 0, "y": 0, "w": 0, "h": 0, "color": "#7a7f96", "by": "" },
+    { "id": "tpw-k10", "type": "connector", "from": "tpw-f", "to": "tpw-h", "style": "elbow", "label": "Yes", "x": 0, "y": 0, "w": 0, "h": 0, "color": "#7a7f96", "by": "" }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "SWOT Analysis",
+  "objects": [
+    { "id": "tsw-t1", "type": "text", "x": -410, "y": -370, "w": 500, "h": 44, "color": "#26262e", "by": "", "text": "SWOT analysis", "size": 34 },
+
+    { "id": "tsw-q1", "type": "shape", "shape": "rect", "x": -420, "y": -300, "w": 400, "h": 300, "color": "#cfe8d5", "size": 2, "by": "" },
+    { "id": "tsw-q2", "type": "shape", "shape": "rect", "x": 20, "y": -300, "w": 400, "h": 300, "color": "#f2e3c4", "size": 2, "by": "" },
+    { "id": "tsw-q3", "type": "shape", "shape": "rect", "x": -420, "y": 20, "w": 400, "h": 300, "color": "#cfe0f6", "size": 2, "by": "" },
+    { "id": "tsw-q4", "type": "shape", "shape": "rect", "x": 20, "y": 20, "w": 400, "h": 300, "color": "#f3d3d0", "size": 2, "by": "" },
+
+    { "id": "tsw-h1", "type": "text", "x": -396, "y": -280, "w": 300, "h": 30, "color": "#2c7a3f", "by": "", "text": "Strengths", "size": 24 },
+    { "id": "tsw-h2", "type": "text", "x": 44, "y": -280, "w": 300, "h": 30, "color": "#a97614", "by": "", "text": "Weaknesses", "size": 24 },
+    { "id": "tsw-h3", "type": "text", "x": -396, "y": 40, "w": 300, "h": 30, "color": "#2f66c4", "by": "", "text": "Opportunities", "size": 24 },
+    { "id": "tsw-h4", "type": "text", "x": 44, "y": 40, "w": 300, "h": 30, "color": "#b0413e", "by": "", "text": "Threats", "size": 24 },
+
+    { "id": "tsw-n1", "type": "note", "x": -396, "y": -230, "w": 190, "h": 140, "color": "#c5f0c9", "by": "", "text": "Internal, positive — what do we do well?" },
+    { "id": "tsw-n2", "type": "note", "x": 44, "y": -230, "w": 190, "h": 140, "color": "#ffd9b3", "by": "", "text": "Internal, negative — what slows us down?" },
+    { "id": "tsw-n3", "type": "note", "x": -396, "y": 90, "w": 190, "h": 140, "color": "#cde4ff", "by": "", "text": "External, positive — what can we ride?" },
+    { "id": "tsw-n4", "type": "note", "x": 44, "y": 90, "w": 190, "h": 140, "color": "#ffc9d4", "by": "", "text": "External, negative — what could hurt us?" }
+  ]
+}

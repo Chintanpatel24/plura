@@ -1,0 +1,19 @@
+{
+  "name": "Sprint Retro",
+  "objects": [
+    { "id": "tsr-t1", "type": "text", "x": -460, "y": -380, "w": 500, "h": 44, "color": "#26262e", "by": "", "text": "Sprint retrospective", "size": 34 },
+    { "id": "tsr-t2", "type": "text", "x": -460, "y": -336, "w": 500, "h": 26, "color": "#787b8a", "by": "", "text": "Everyone grabs a sticky note (N), double-click to edit, drop it under a column.", "size": 16 },
+
+    { "id": "tsr-c1", "type": "shape", "shape": "rect", "x": -470, "y": -280, "w": 300, "h": 540, "color": "#d9d9e2", "size": 2, "by": "" },
+    { "id": "tsr-c2", "type": "shape", "shape": "rect", "x": -150, "y": -280, "w": 300, "h": 540, "color": "#d9d9e2", "size": 2, "by": "" },
+    { "id": "tsr-c3", "type": "shape", "shape": "rect", "x": 170, "y": -280, "w": 300, "h": 540, "color": "#d9d9e2", "size": 2, "by": "" },
+
+    { "id": "tsr-h1", "type": "text", "x": -460, "y": -266, "w": 280, "h": 30, "color": "#1e8e3e", "by": "", "text": "Went well", "size": 22 },
+    { "id": "tsr-h2", "type": "text", "x": -140, "y": -266, "w": 280, "h": 30, "color": "#b8920a", "by": "", "text": "To improve", "size": 22 },
+    { "id": "tsr-h3", "type": "text", "x": 180, "y": -266, "w": 280, "h": 30, "color": "#5b5bd6", "by": "", "text": "Action items", "size": 22 },
+
+    { "id": "tsr-n1", "type": "note", "x": -450, "y": -210, "w": 200, "h": 150, "color": "#c5f0c9", "by": "", "text": "Example: shipped the onboarding flow two days early" },
+    { "id": "tsr-n2", "type": "note", "x": -130, "y": -210, "w": 200, "h": 150, "color": "#ffe58a", "by": "", "text": "Example: standups ran long when reviews blocked" },
+    { "id": "tsr-n3", "type": "note", "x": 190, "y": -210, "w": 200, "h": 150, "color": "#e7dcff", "by": "", "text": "Example: cap standup at 12 minutes; reviews done by 4 pm" }
+  ]
+}

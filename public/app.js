@@ -1,4 +1,4 @@
-/* Zana — client
+/* Plura — client
  * Gate (id + password + host approval), then a live canvas:
  * notes, mind-maps, flowcharts, images, portal sub-boards in floating windows.
  */
@@ -292,7 +292,7 @@ function initBoard(room) {
 function startApp(env) {
   let { ws, room, payload } = env;
   $('#board').classList.remove('hidden');
-  document.title = 'Zana — ' + payload.board.name;
+  document.title = 'Plura — ' + payload.board.name;
 
   const FLOW_ORDER = ['terminator', 'process', 'decision', 'data'];
   const FLOW_DEFS = {
@@ -322,9 +322,12 @@ function startApp(env) {
     pending: payload.pending || [],
     allowDownload: !!(payload.settings && payload.settings.allowDownload),
     cursors: new Map(),
+    lasers: new Map(),
     images: new Map(),
     drag: null,
     space: false,
+    theme: localStorage.getItem('plura_theme') || 'light',
+    minimapOpen: false,
     undoStack: [], redoStack: [],
     pendingPatches: new Map(),
     connected: true,
@@ -340,7 +343,9 @@ function startApp(env) {
     follow: { active: false }, // member: following the host's viewport
     hostSharing: null,      // {name} when a host is sharing
     lastHostView: null,
+    activeGuides: [],
   };
+  document.body.dataset.theme = S.theme;
   window.__S = S;
   S.board.objects = S.board.objects || [];
   S.tgt = { x: S.cam.x, y: S.cam.y, z: S.cam.z }; // camera target; cam eases toward it
@@ -390,6 +395,12 @@ function startApp(env) {
           x: prev ? prev.x : m.x, y: prev ? prev.y : m.y, // eased position
           tx: m.x, ty: m.y,                             // network target
           name: m.name, color: m.color, last: Date.now(),
+        });
+        break;
+      }
+      case 'laser': {
+        S.lasers.set(m.id, {
+          x: m.x, y: m.y, active: m.active, name: m.name, color: m.color, last: Date.now()
         });
         break;
       }
@@ -486,7 +497,7 @@ function startApp(env) {
       case 'delete': removeObjects([op.id]); break;
       case 'meta':
         S.board.name = op.name;
-        document.title = 'Zana — ' + op.name;
+        document.title = 'Plura — ' + op.name;
         if (!$('#boardName').matches(':focus')) $('#boardName').value = op.name;
         break;
     }
@@ -965,7 +976,7 @@ function startApp(env) {
     const x0 = Math.floor((-S.cam.x / z) / step) * step;
     const y0 = Math.floor((-S.cam.y / z) / step) * step;
     const x1 = (w - S.cam.x) / z, y1 = (h - S.cam.y) / z;
-    ctx.fillStyle = 'rgba(90, 95, 130, 0.16)';
+    ctx.fillStyle = S.theme === 'dark' ? 'rgba(148, 163, 184, 0.22)' : 'rgba(90, 95, 130, 0.16)';
     const r = clamp(z * 1.1, 0.7, 1.6);
     for (let x = x0; x < x1; x += step)
       for (let y = y0; y < y1; y += step) {
@@ -1008,21 +1019,20 @@ function startApp(env) {
     drawCommentPins(ctx);
 
     if (S.selection.size) {
-      ctx.strokeStyle = '#5b5bd6';
-      ctx.lineWidth = 1.4 / S.cam.z;
-      ctx.setLineDash([6 / S.cam.z, 4 / S.cam.z]);
+      ctx.strokeStyle = '#4f46e5';
+      ctx.lineWidth = 1.6 / S.cam.z;
+      ctx.setLineDash([]);
       for (const id of S.selection) {
         const b = bboxOf(findObj(id));
         if (b) ctx.strokeRect(b.x - 5, b.y - 5, b.w + 10, b.h + 10);
       }
-      ctx.setLineDash([]);
       if (S.selection.size === 1) {
         const o = findObj([...S.selection][0]);
         if (o && RESIZABLE.includes(o.type) && !['line', 'arrow'].includes(o.shape)) {
           const b = bboxOf(o);
           const s = 9 / S.cam.z;
           ctx.fillStyle = '#fff';
-          ctx.strokeStyle = '#5b5bd6';
+          ctx.strokeStyle = '#4f46e5';
           ctx.lineWidth = 1.5 / S.cam.z;
           for (const [hx, hy] of [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]]) {
             ctx.fillRect(hx - s / 2, hy - s / 2, s, s);
@@ -1049,21 +1059,19 @@ function startApp(env) {
         const c0 = centerOf(d.from);
         if (c0) {
           const elbowish = d.from.type === 'flow';
-          ctx.strokeStyle = '#8a89e8'; ctx.lineWidth = 2 / S.cam.z + 1.2;
-          ctx.setLineDash([8 / S.cam.z, 6 / S.cam.z]);
+          ctx.strokeStyle = '#6366f1'; ctx.lineWidth = 2 / S.cam.z + 1.2;
+          ctx.setLineDash([]);
           ctx.beginPath(); ctx.moveTo(c0.x, c0.y);
           if (elbowish) { ctx.lineTo(d.cur.x, c0.y); }
           ctx.lineTo(d.cur.x, d.cur.y); ctx.stroke();
-          ctx.setLineDash([]);
         }
       } else if (d.type === 'marquee') {
-        ctx.strokeStyle = '#5b5bd6'; ctx.lineWidth = 1 / S.cam.z;
-        ctx.setLineDash([5 / S.cam.z, 4 / S.cam.z]);
-        ctx.fillStyle = 'rgba(91,91,214,0.06)';
+        ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 1 / S.cam.z;
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(79, 70, 229, 0.08)';
         const x = Math.min(d.start.x, d.cur.x), y = Math.min(d.start.y, d.cur.y);
         const ww = Math.abs(d.cur.x - d.start.x), hh = Math.abs(d.cur.y - d.start.y);
         ctx.fillRect(x, y, ww, hh); ctx.strokeRect(x, y, ww, hh);
-        ctx.setLineDash([]);
       }
     }
     ctx.restore();
@@ -1094,6 +1102,30 @@ function startApp(env) {
       ctx.fillText(cu.name, p.x + 20, p.y + 25.5);
       ctx.textBaseline = 'alphabetic';
     }
+
+    // remote & local laser pointers
+    for (const [lid, l] of S.lasers) {
+      if (now - l.last > 3000 || !l.active) { S.lasers.delete(lid); continue; }
+      const lp = w2s(l);
+      ctx.shadowColor = '#ef4444';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(lp.x, lp.y, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.font = '600 10px sans-serif';
+      ctx.fillStyle = l.color || '#ef4444';
+      ctx.fillText(l.name || 'Laser', lp.x + 10, lp.y + 3);
+    }
+    if (S.tool === 'laser' && S.drag && S.drag.type === 'laser' && S.drag.cur) {
+      const lp = w2s(S.drag.cur);
+      ctx.shadowColor = '#ef4444';
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(lp.x, lp.y, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    renderMinimap();
 
     requestAnimationFrame(render);
   }
@@ -1168,6 +1200,7 @@ function startApp(env) {
     select: 'default', pan: 'grab', pen: 'crosshair', eraser: 'crosshair',
     note: 'copy', text: 'text', connector: 'crosshair', image: 'copy',
     shape: 'crosshair', flow: 'crosshair', portal: 'copy', comment: 'crosshair',
+    laser: 'crosshair',
   };
   const PLACE_HINTS = {
     note: 'Note tool — click anywhere on the canvas to drop it',
@@ -1177,6 +1210,7 @@ function startApp(env) {
     comment: 'Comment tool — click a shape or empty canvas',
     connector: 'Connector — drag from one shape onto another',
     image: 'Image tool — click the canvas to choose where it goes',
+    laser: 'Laser Pointer — click and drag to present live',
   };
   function setTool(t) {
     const changed = S.tool !== t;
@@ -1219,7 +1253,30 @@ function startApp(env) {
     if (editorGuard || isDblTap) e.preventDefault();
   });
 
-  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  const ctxMenu = $('#ctxMenu');
+  const dimModal = $('#dimModal');
+
+  function closeCtxMenu() {
+    if (ctxMenu) ctxMenu.classList.add('hidden');
+  }
+
+  canvas.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    const p = s2w({ x: e.clientX, y: e.clientY });
+    const hit = hitTest(p);
+    if (hit) {
+      if (!S.selection.has(hit.id)) S.selection = new Set([hit.id]);
+      if (ctxMenu) {
+        ctxMenu.style.left = Math.min(innerWidth - 240, e.clientX) + 'px';
+        ctxMenu.style.top = Math.min(innerHeight - 260, e.clientY) + 'px';
+        ctxMenu.classList.remove('hidden');
+        const cp = $('#ctxColorPicker');
+        if (cp) cp.value = hit.color && hit.color.startsWith('#') ? hit.color : '#4f46e5';
+      }
+    } else {
+      closeCtxMenu();
+    }
+  });
   canvas.addEventListener('pointerdown', (e) => {
     canvas.setPointerCapture(e.pointerId);
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -1312,6 +1369,11 @@ function startApp(env) {
         setTool('select');
         break;
       }
+      case 'laser': {
+        S.drag = { type: 'laser', cur: p };
+        send({ t: 'laser', x: p.x, y: p.y, active: true });
+        break;
+      }
       case 'comment': {
         const hit = hitTest(p);
         if (hit && hit.type !== 'connector') {
@@ -1380,8 +1442,13 @@ function startApp(env) {
         break;
       }
       case 'shape': case 'connector': case 'marquee': d.cur = p; break;
+      case 'laser': {
+        d.cur = p;
+        send({ t: 'laser', x: p.x, y: p.y, active: true });
+        break;
+      }
       case 'move': {
-        const dx = p.x - d.start.x, dy = p.y - d.start.y;
+        let dx = p.x - d.start.x, dy = p.y - d.start.y;
         if (!d.moved && Math.hypot(dx, dy) > 2 / S.cam.z) d.moved = true;
         for (const it of d.items) livePatch(it.id, { x: it.x + dx, y: it.y + dy });
         break;
@@ -1499,6 +1566,11 @@ function startApp(env) {
           pushHistory(fwd, back);
         }
         break;
+      case 'laser': {
+        const p = s2w({ x: e.clientX, y: e.clientY });
+        send({ t: 'laser', x: p.x, y: p.y, active: false });
+        break;
+      }
       case 'resize': {
         flushNow();
         const o = findObj(d.id);
@@ -2275,7 +2347,7 @@ function startApp(env) {
       }, 500);
       return;
     }
-    const map = { v: 'select', h: 'pan', p: 'pen', e: 'eraser', n: 'note', t: 'text', c: 'connector', i: 'image', b: 'portal' };
+    const map = { v: 'select', h: 'pan', p: 'pen', e: 'eraser', n: 'note', t: 'text', c: 'connector', i: 'image', b: 'portal', l: 'laser' };
     if (map[k]) return setTool(map[k]);
     if (k === 'm') {
       if (S.selection.size) {
@@ -2317,20 +2389,27 @@ function startApp(env) {
     });
   });
 
-  const PEN_COLORS = ['#22232e', '#e0533d', '#e8912d', '#4caf50', '#1098ad', '#3b82f6', '#7048e8', '#d6336c'];
-  const NOTE_COLORS = ['#ffe58a', '#ffc9d4', '#c5f0c9', '#cde4ff', '#e7dcff', '#ffd9b3'];
+  const PEN_COLORS = ['#22232e', '#e0533d', '#e8912d', '#4caf50', '#1098ad', '#3b82f6', '#7048e8', '#d6336c', '#ff69b4'];
+  const NOTE_COLORS = ['#ffe58a', '#ffc9d4', '#c5f0c9', '#cde4ff', '#e7dcff', '#ffd9b3', '#f472b6'];
+
+  function applyColorToSelection(col) {
+    if (!col) return;
+    S.penColor = col; S.noteColor = col;
+    if (S.selection.size) {
+      for (const id of S.selection) {
+        const o = findObj(id);
+        if (o) patchObject(id, { color: col }, { color: o.color });
+      }
+    }
+  }
+
   const swHost = $('#swatches');
   for (const col of PEN_COLORS) {
     const b = document.createElement('button');
-    b.className = 'sw'; b.style.background = col; b.title = 'Pen / shape colour';
+    b.className = 'sw'; b.style.background = col; b.title = 'Colour palette';
     b.onclick = () => {
-      S.penColor = col;
       swHost.querySelectorAll('.sw').forEach(x => x.classList.toggle('active', x === b));
-      for (const id of S.selection) {
-        const o = findObj(id);
-        if (o && ['stroke', 'shape', 'text', 'connector'].includes(o.type))
-          patchObject(id, { color: col }, { color: o.color });
-      }
+      applyColorToSelection(col);
     };
     if (col === S.penColor) b.classList.add('active');
     swHost.appendChild(b);
@@ -2338,18 +2417,106 @@ function startApp(env) {
   const noteHost = $('#noteSwatches');
   for (const col of NOTE_COLORS) {
     const b = document.createElement('button');
-    b.className = 'sw sq'; b.style.background = col; b.title = 'Sticky note colour';
+    b.className = 'sw sq'; b.style.background = col; b.title = 'Colour palette';
     b.onclick = () => {
-      S.noteColor = col;
       noteHost.querySelectorAll('.sw').forEach(x => x.classList.toggle('active', x === b));
-      for (const id of S.selection) {
-        const o = findObj(id);
-        if (o && ['note', 'node'].includes(o.type)) patchObject(id, { color: col }, { color: o.color });
-      }
+      applyColorToSelection(col);
     };
     if (col === S.noteColor) b.classList.add('active');
     noteHost.appendChild(b);
   }
+
+  /* custom color pickers (toolbar & context menu) */
+  function applyCustomColor(col) {
+    applyColorToSelection(col);
+  }
+
+  const customColorPicker = $('#customColorPicker');
+  if (customColorPicker) {
+    customColorPicker.addEventListener('input', (e) => applyCustomColor(e.target.value));
+    customColorPicker.addEventListener('change', (e) => applyCustomColor(e.target.value));
+  }
+
+  const ctxColorPicker = $('#ctxColorPicker');
+  if (ctxColorPicker) {
+    ctxColorPicker.addEventListener('input', (e) => applyCustomColor(e.target.value));
+    ctxColorPicker.addEventListener('change', (e) => applyCustomColor(e.target.value));
+  }
+
+  /* context menu actions & custom dimensions modal */
+  $('#ctxDuplicate').onclick = () => {
+    closeCtxMenu();
+    if (!S.selection.size) return;
+    const newIds = [];
+    const fwd = [], back = [];
+    const offset = 35;
+    for (const id of S.selection) {
+      const o = findObj(id); if (!o) continue;
+      const copy = JSON.parse(JSON.stringify(o));
+      copy.id = uid();
+      copy.x += offset; copy.y += offset;
+      addObject(copy);
+      newIds.push(copy.id);
+      fwd.push({ kind: 'add', obj: copy });
+      back.push({ kind: 'delete', id: copy.id });
+    }
+    pushHistory(fwd, back);
+    S.selection = new Set(newIds);
+    toast('Duplicated item (same size & style)');
+  };
+
+  $('#ctxSetDimensions').onclick = () => {
+    closeCtxMenu();
+    if (!S.selection.size) return;
+    const firstObj = findObj([...S.selection][0]);
+    if (!firstObj) return;
+    const b = bboxOf(firstObj);
+    if (b) {
+      $('#dimWidth').value = Math.round(b.w);
+      $('#dimHeight').value = Math.round(b.h);
+      dimModal.classList.remove('hidden');
+    }
+  };
+
+  $('#dimApplyBtn').onclick = () => {
+    const w = Math.max(10, Math.min(4000, Number($('#dimWidth').value) || 100));
+    const h = Math.max(10, Math.min(4000, Number($('#dimHeight').value) || 100));
+    const fwd = [], back = [];
+    for (const id of S.selection) {
+      const o = findObj(id); if (!o) continue;
+      fwd.push({ kind: 'update', id, patch: { w, h } });
+      back.push({ kind: 'update', id, patch: { w: o.w, h: o.h } });
+      patchObject(id, { w, h }, { w: o.w, h: o.h });
+    }
+    pushHistory(fwd, back);
+    dimModal.classList.add('hidden');
+    toast(`Dimensions set to ${w} × ${h} px`);
+  };
+
+  $('#dimCancelBtn').onclick = () => { dimModal.classList.add('hidden'); };
+
+  $('#ctxBringFront').onclick = () => {
+    closeCtxMenu();
+    for (const id of S.selection) {
+      const idx = S.board.objects.findIndex(x => x.id === id);
+      if (idx >= 0) { const [o] = S.board.objects.splice(idx, 1); S.board.objects.push(o); }
+    }
+    toast('Brought to front');
+  };
+
+  $('#ctxSendBack').onclick = () => {
+    closeCtxMenu();
+    for (const id of S.selection) {
+      const idx = S.board.objects.findIndex(x => x.id === id);
+      if (idx >= 0) { const [o] = S.board.objects.splice(idx, 1); S.board.objects.unshift(o); }
+    }
+    toast('Sent to back');
+  };
+
+  $('#ctxDelete').onclick = () => {
+    closeCtxMenu();
+    deleteSelection();
+  };
 
   /* bottom bar */
   $('#zoomIn').onclick = () => zoomAt({ x: innerWidth / 2, y: innerHeight / 2 }, S.cam.z * 1.25);
@@ -2372,6 +2539,10 @@ function startApp(env) {
 
   /* exports */
   $('#mPng').onclick = () => { toggleMenu(false); exportPng(); };
+  const mSvg = $('#mSvg');
+  if (mSvg) mSvg.onclick = () => { toggleMenu(false); exportSvg(); };
+  const mPdf = $('#mPdf');
+  if (mPdf) mPdf.onclick = () => { toggleMenu(false); exportPdf(); };
   $('#mJson').onclick = () => {
     toggleMenu(false);
     const blob = new Blob([JSON.stringify(S.board, null, 2)], { type: 'application/json' });
@@ -2407,6 +2578,208 @@ function startApp(env) {
     a.download = `${S.board.name || 'board'}.png`;
     a.href = off.toDataURL('image/png');
     a.click();
+  }
+
+  function exportSvg() {
+    const objs = S.board.objects;
+    if (!objs.length) return toast('Board is empty');
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const o of objs) {
+      const b = bboxOf(o); if (!b) continue;
+      minX = Math.min(minX, b.x); minY = Math.min(minY, b.y);
+      maxX = Math.max(maxX, b.x + b.w); maxY = Math.max(maxY, b.y + b.h);
+    }
+    const pad = 50;
+    minX -= pad; minY -= pad; maxX += pad; maxY += pad;
+    const width = Math.max(100, Math.round(maxX - minX));
+    const height = Math.max(100, Math.round(maxY - minY));
+
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${Math.round(minX)} ${Math.round(minY)} ${width} ${height}" width="${width}" height="${height}">\n`;
+    svg += `<rect x="${Math.round(minX)}" y="${Math.round(minY)}" width="${width}" height="${height}" fill="${S.theme === 'dark' ? '#0f172a' : '#ffffff'}"/>\n`;
+
+    for (const o of objs) {
+      const c = o.color || '#4f46e5';
+      if (o.type === 'note') {
+        svg += `<g><rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="8" fill="${o.color || '#ffe58a'}"/>`;
+        svg += `<text x="${o.x + 12}" y="${o.y + 26}" font-family="sans-serif" font-size="14" fill="#1e293b">${esc(o.text || '')}</text></g>\n`;
+      } else if (o.type === 'text') {
+        svg += `<text x="${o.x}" y="${o.y + (o.size||26)}" font-family="sans-serif" font-size="${o.size||26}" fill="${o.color||'#0f172a'}">${esc(o.text||'')}</text>\n`;
+      } else if (o.type === 'shape') {
+        if (o.shape === 'rect') svg += `<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="4" fill="none" stroke="${c}" stroke-width="${o.size||2}"/>\n`;
+        else if (o.shape === 'ellipse') svg += `<ellipse cx="${o.x+o.w/2}" cy="${o.y+o.h/2}" rx="${o.w/2}" ry="${o.h/2}" fill="none" stroke="${c}" stroke-width="${o.size||2}"/>\n`;
+      } else if (o.type === 'flow') {
+        svg += `<g><rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="8" fill="${o.color||'#cfccff'}" stroke="#a8a2f2" stroke-width="2"/>`;
+        svg += `<text x="${o.x + o.w/2}" y="${o.y + o.h/2 + 5}" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#0f172a">${esc(o.text||'')}</text></g>\n`;
+      } else if (o.type === 'stroke' && o.points && o.points.length) {
+        const pathD = o.points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+        svg += `<path d="${pathD}" fill="none" stroke="${c}" stroke-width="${o.size||3}" stroke-linecap="round" stroke-linejoin="round"/>\n`;
+      }
+    }
+    svg += `</svg>`;
+
+    const blob = new Blob([svg], { type: 'image/svg+xml' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${(S.board.name || 'board').replace(/[^\w-]+/g, '-')}.svg`;
+    a.click();
+    toast('Exported as SVG');
+  }
+
+  function exportPdf() {
+    const pendingImages = [...S.images.values()].some(rc => !rc.ok && !rc.img.complete);
+    if (pendingImages) { setTimeout(exportPdf, 600); return toast('Loading images before export…'); }
+    let minX = 1e18, minY = 1e18, maxX = -1e18, maxY = -1e18, any = false;
+    for (const o of S.board.objects) {
+      const b = bboxOf(o); if (!b) continue;
+      any = true;
+      minX = Math.min(minX, b.x); minY = Math.min(minY, b.y);
+      maxX = Math.max(maxX, b.x + b.w); maxY = Math.max(maxY, b.y + b.h);
+    }
+    if (!any) return toast('Board is empty');
+    const pad = 60;
+    const ww = maxX - minX + pad * 2, hh = maxY - minY + pad * 2;
+    const scale = Math.min(2, 3000 / ww, 3000 / hh);
+    const off = document.createElement('canvas');
+    off.width = Math.round(ww * scale); off.height = Math.round(hh * scale);
+    const oc = off.getContext('2d');
+    oc.fillStyle = '#ffffff'; oc.fillRect(0, 0, off.width, off.height);
+    oc.translate((pad - minX) * scale, (pad - minY) * scale);
+    oc.scale(scale, scale);
+    for (const o of S.board.objects) if (o.type === 'connector') drawObject(o, oc);
+    for (const o of S.board.objects) if (o.type !== 'connector') drawObject(o, oc);
+
+    const imgData = off.toDataURL('image/png');
+    const printWin = window.open('', '_blank');
+    if (!printWin) return toast('Allow popups to export as PDF');
+    printWin.document.write(`
+      <html>
+        <head>
+          <title>${esc(S.board.name || 'Plura Board')}</title>
+          <style>
+            @page { size: auto; margin: 0; }
+            body { margin: 0; display: flex; align-items: center; justify-content: center; height: 100vh; background: #fff; }
+            img { max-width: 95vw; max-height: 95vh; object-fit: contain; }
+          </style>
+        </head>
+        <body>
+          <img src="${imgData}" onload="window.print(); window.close();" />
+        </body>
+      </html>
+    `);
+    printWin.document.close();
+    toast('Opening PDF print dialog…');
+  }
+
+  const themeToggleBtn = $('#themeToggleBtn');
+  if (themeToggleBtn) {
+    themeToggleBtn.onclick = () => {
+      S.theme = S.theme === 'dark' ? 'light' : 'dark';
+      document.body.dataset.theme = S.theme;
+      localStorage.setItem('plura_theme', S.theme);
+      toast('Theme: ' + (S.theme === 'dark' ? 'Dark mode' : 'Light mode'));
+    };
+  }
+
+  const minimapBox = $('#minimapBox');
+  const minimapToggleBtn = $('#minimapToggleBtn');
+  const minimapClose = $('#minimapClose');
+  if (minimapToggleBtn) {
+    minimapToggleBtn.onclick = () => {
+      S.minimapOpen = !S.minimapOpen;
+      if (minimapBox) minimapBox.classList.toggle('hidden', !S.minimapOpen);
+      minimapToggleBtn.classList.toggle('active', S.minimapOpen);
+    };
+  }
+  if (minimapClose) {
+    minimapClose.onclick = () => {
+      S.minimapOpen = false;
+      if (minimapBox) minimapBox.classList.add('hidden');
+      if (minimapToggleBtn) minimapToggleBtn.classList.remove('active');
+    };
+  }
+
+  const mmCanvas = $('#minimapCanvas');
+  const mmCtx = mmCanvas ? mmCanvas.getContext('2d') : null;
+  let mmDragging = false;
+
+  function updateMinimapPan(e) {
+    if (!mmCanvas) return;
+    const rect = mmCanvas.getBoundingClientRect();
+    const mx = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+    const my = clamp((e.clientY - rect.top) / rect.height, 0, 1);
+    let minX = -1000, minY = -1000, maxX = 1000, maxY = 1000;
+    if (S.board.objects.length) {
+      let bx1 = Infinity, by1 = Infinity, bx2 = -Infinity, by2 = -Infinity;
+      for (const o of S.board.objects) {
+        const b = bboxOf(o);
+        if (b) { bx1 = Math.min(bx1, b.x); by1 = Math.min(by1, b.y); bx2 = Math.max(bx2, b.x + b.w); by2 = Math.max(by2, b.y + b.h); }
+      }
+      if (bx1 !== Infinity) {
+        const pad = 400;
+        minX = bx1 - pad; minY = by1 - pad; maxX = bx2 + pad; maxY = by2 + pad;
+      }
+    }
+    const wx = minX + mx * (maxX - minX);
+    const wy = minY + my * (maxY - minY);
+    S.tgt.x = innerWidth / 2 - wx * S.cam.z;
+    S.tgt.y = innerHeight / 2 - wy * S.cam.z;
+  }
+
+  if (mmCanvas) {
+    mmCanvas.addEventListener('pointerdown', (e) => {
+      mmDragging = true;
+      mmCanvas.setPointerCapture(e.pointerId);
+      updateMinimapPan(e);
+    });
+    mmCanvas.addEventListener('pointermove', (e) => { if (mmDragging) updateMinimapPan(e); });
+    mmCanvas.addEventListener('pointerup', () => { mmDragging = false; });
+    mmCanvas.addEventListener('pointercancel', () => { mmDragging = false; });
+  }
+
+  function renderMinimap() {
+    if (!mmCtx || !S.minimapOpen) return;
+    const mw = mmCanvas.width, mh = mmCanvas.height;
+    mmCtx.clearRect(0, 0, mw, mh);
+    mmCtx.fillStyle = S.theme === 'dark' ? '#0f172a' : '#f8fafc';
+    mmCtx.fillRect(0, 0, mw, mh);
+
+    let minX = -1000, minY = -1000, maxX = 1000, maxY = 1000;
+    if (S.board.objects.length) {
+      let bx1 = Infinity, by1 = Infinity, bx2 = -Infinity, by2 = -Infinity;
+      for (const o of S.board.objects) {
+        const b = bboxOf(o);
+        if (b) { bx1 = Math.min(bx1, b.x); by1 = Math.min(by1, b.y); bx2 = Math.max(bx2, b.x + b.w); by2 = Math.max(by2, b.y + b.h); }
+      }
+      if (bx1 !== Infinity) {
+        const pad = 400;
+        minX = bx1 - pad; minY = by1 - pad; maxX = bx2 + pad; maxY = by2 + pad;
+      }
+    }
+    const ww = maxX - minX, wh = maxY - minY;
+    const toMx = (wx) => ((wx - minX) / ww) * mw;
+    const toMy = (wy) => ((wy - minY) / wh) * mh;
+
+    for (const o of S.board.objects) {
+      const b = bboxOf(o); if (!b) continue;
+      const x = toMx(b.x), y = toMy(b.y);
+      const w = Math.max(2, (b.w / ww) * mw), h = Math.max(2, (b.h / wh) * mh);
+      mmCtx.fillStyle = o.color || (o.type === 'note' ? '#ffe58a' : (S.theme === 'dark' ? '#64748b' : '#94a3b8'));
+      mmCtx.fillRect(x, y, w, h);
+    }
+
+    const topLx = (0 - S.cam.x) / S.cam.z;
+    const topLy = (0 - S.cam.y) / S.cam.z;
+    const botRx = (innerWidth - S.cam.x) / S.cam.z;
+    const botRy = (innerHeight - S.cam.y) / S.cam.z;
+
+    const vx = toMx(topLx), vy = toMy(topLy);
+    const vw = Math.max(8, toMx(botRx) - vx), vh = Math.max(8, toMy(botRy) - vy);
+
+    mmCtx.strokeStyle = '#6366f1';
+    mmCtx.lineWidth = 1.5;
+    mmCtx.fillStyle = 'rgba(99, 102, 241, 0.15)';
+    mmCtx.fillRect(vx, vy, vw, vh);
+    mmCtx.strokeRect(vx, vy, vw, vh);
   }
 
   /* board name */

@@ -1,5 +1,5 @@
 /**
- * Zana — real-time collaborative canvas server
+ * Plura — real-time collaborative canvas server
  *
  * One Node process: static hosting + WebSocket sync + file-based board storage
  * + password & host-approval lobby + portal (sub-graph) boards + ZIP export.
@@ -21,6 +21,7 @@ const PORT = process.env.PORT || 3000;
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const DATA_DIR = path.join(ROOT, 'data');
+if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 const MAX_OBJECTS = 8000;
 const MAX_IMG_BYTES = 6 * 1024 * 1024;
 const MAX_ZIP_BYTES = 80 * 1024 * 1024;
@@ -604,6 +605,11 @@ wss.on('connection', (ws) => {
       return;
     }
 
+    if (msg.t === 'laser') {
+      broadcast(room, { t: 'laser', id: client.id, name: client.name, color: client.color, x: num(msg.x), y: num(msg.y), active: !!msg.active }, client);
+      return;
+    }
+
     if (msg.t === 'name') {
       client.name = str(msg.name, 40) || 'Guest';
       broadcast(room, { t: 'users', users: usersList(room) });
@@ -800,7 +806,7 @@ process.on('SIGINT', () => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`\n  Zana is running  ->  http://localhost:${PORT}`);
+  console.log(`\n  Plura is running  ->  http://localhost:${PORT}`);
   console.log(`  Board folders    ->  ${DATA_DIR}`);
   console.log(`  Share publicly   ->  run a tunnel, e.g. cloudflared tunnel --url http://localhost:${PORT}\n`);
 });

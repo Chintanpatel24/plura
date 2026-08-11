@@ -1,5 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <circle cx="10" cy="10" r="7" fill="#5b5bd6"/>
-  <circle cx="23" cy="22" r="7" fill="#e3b505"/>
-  <line x1="14.5" y1="14.5" x2="19" y2="18.5" stroke="#1098ad" stroke-width="3" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Minimal white tile background with rounded edges -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <!-- Seed 1: Vertical stem seed -->
+  <path d="M 22 14 C 27 14 27 48 22 48 C 17 48 17 14 22 14 Z" fill="#4F46E5"/>
+  <!-- Seed 2: Top loop seed forming P curve -->
+  <path d="M 22 14 C 38 14 48 20 48 31 C 48 40 36 41 22 33 C 33 38 41 38 41 31 C 41 23 33 19 22 14 Z" fill="#6366F1"/>
+  <!-- Seed 3: Inner seed core leaf -->
+  <path d="M 25 19 C 34 19 41 23 41 30 C 41 35 34 35 25 30 C 31 33 36 33 36 30 C 36 25 31 22 25 19 Z" fill="#10B981"/>
 </svg>

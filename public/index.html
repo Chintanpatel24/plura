@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Zana — real-time collaborative canvas</title>
+<title>Plura — real-time collaborative canvas</title>
 <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
 <link rel="apple-touch-icon" href="/assets/logo.svg">
 <link rel="stylesheet" href="/style.css">
@@ -14,8 +14,13 @@
 <div id="home" class="hidden">
   <div class="home-card">
     <div class="logo">
-      <svg viewBox="0 0 32 32" width="40" height="40"><circle cx="10" cy="10" r="7" fill="#5b5bd6"/><circle cx="23" cy="22" r="7" fill="#e3b505"/><line x1="14.5" y1="14.5" x2="19" y2="18.5" stroke="#1098ad" stroke-width="3" stroke-linecap="round"/></svg>
-      <h1>Zana</h1>
+      <svg viewBox="0 0 64 64" width="44" height="44">
+        <rect x="2" y="2" width="60" height="60" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+        <path d="M 22 14 C 27 14 27 48 22 48 C 17 48 17 14 22 14 Z" fill="#4F46E5"/>
+        <path d="M 22 14 C 38 14 48 20 48 31 C 48 40 36 41 22 33 C 33 38 41 38 41 31 C 41 23 33 19 22 14 Z" fill="#6366F1"/>
+        <path d="M 25 19 C 34 19 41 23 41 30 C 41 35 34 35 25 30 C 31 33 36 33 36 30 C 36 25 31 22 25 19 Z" fill="#10B981"/>
+      </svg>
+      <h1>Plura</h1>
     </div>
     <p class="tagline">A lightweight real-time canvas for teams. Notes, workflows, mind-maps and nested sub-boards — drawn together, live.</p>
 
@@ -65,8 +70,13 @@
 <div id="gate" class="hidden">
   <div class="gate-card">
     <div class="logo">
-      <svg viewBox="0 0 32 32" width="32" height="32"><circle cx="10" cy="10" r="7" fill="#5b5bd6"/><circle cx="23" cy="22" r="7" fill="#e3b505"/><line x1="14.5" y1="14.5" x2="19" y2="18.5" stroke="#1098ad" stroke-width="3" stroke-linecap="round"/></svg>
-      <h1>Zana</h1>
+      <svg viewBox="0 0 64 64" width="36" height="36">
+        <rect x="2" y="2" width="60" height="60" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+        <path d="M 22 14 C 27 14 27 48 22 48 C 17 48 17 14 22 14 Z" fill="#4F46E5"/>
+        <path d="M 22 14 C 38 14 48 20 48 31 C 48 40 36 41 22 33 C 33 38 41 38 41 31 C 41 23 33 19 22 14 Z" fill="#6366F1"/>
+        <path d="M 25 19 C 34 19 41 23 41 30 C 31 33 36 33 36 30 C 36 25 31 22 25 19 Z" fill="#10B981"/>
+      </svg>
+      <h1>Plura</h1>
     </div>
     <p class="gate-sub">Join board <code id="gateCode"></code></p>
 
@@ -124,13 +134,22 @@
       <button class="mini-btn" id="redoBtn" title="Redo — Ctrl+Y"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M16 5l5 5-5 5M21 10H10a6 6 0 00-6 6v1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
       <button class="mini-btn" id="followBtn" title="Follow the host's view"><svg viewBox="0 0 24 24" width="15" height="15"><rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.4l4.5 2.6L10 14.6z" fill="currentColor"/><path d="M8 21h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     </div>
+    <div class="nr-group">
+      <button class="mini-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme"><svg viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button class="mini-btn" id="minimapToggleBtn" title="Toggle Mini-map Overview"><svg viewBox="0 0 24 24" width="15" height="15"><rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="6" y="6" width="6" height="5" rx="1" fill="currentColor"/><rect x="14" y="13" width="4" height="4" rx="1" fill="currentColor"/></svg></button>
+    </div>
   </nav>
 
   <!-- top bar -->
   <header id="topbar">
     <div class="tb-left">
       <button id="homeBtn" class="icon-btn" title="Home">
-        <svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="4.5" fill="#5b5bd6"/><circle cx="16.5" cy="16" r="4.5" fill="#e3b505"/></svg>
+        <svg viewBox="0 0 64 64" width="24" height="24">
+          <rect x="2" y="2" width="60" height="60" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+          <path d="M 22 14 C 27 14 27 48 22 48 C 17 48 17 14 22 14 Z" fill="#4F46E5"/>
+          <path d="M 22 14 C 38 14 48 20 48 31 C 48 40 36 41 22 33 C 33 38 41 38 41 31 C 41 23 33 19 22 14 Z" fill="#6366F1"/>
+          <path d="M 25 19 C 34 19 41 23 41 30 C 41 35 34 35 25 30 C 31 33 36 33 36 30 C 36 25 31 22 25 19 Z" fill="#10B981"/>
+        </svg>
       </button>
       <input id="boardName" maxlength="120" spellcheck="false" value="Untitled Board" title="Board name">
       <span id="status" title="Connection"></span>
@@ -184,6 +203,8 @@
     <div class="menu-sep"></div>
     <button class="menu-item" id="mFit">Fit view to content</button>
     <button class="menu-item" id="mPng">Export as PNG</button>
+    <button class="menu-item" id="mSvg">Export as SVG</button>
+    <button class="menu-item" id="mPdf">Export as PDF</button>
     <button class="menu-item" id="mJson">Export as JSON</button>
     <div class="menu-sep"></div>
     <button class="menu-item" id="mLeave">Leave board</button>
@@ -207,6 +228,7 @@
     <div class="tool-group">
       <button class="tool" data-tool="select" title="Select / Move — V"><svg viewBox="0 0 24 24"><path d="M6 3l6 18 2.4-7.2L21 12z" fill="currentColor"/></svg></button>
       <button class="tool" data-tool="pan" title="Pan — H (or hold Space / middle mouse)"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M12 2l-3 3m3-3l3 3M12 22l-3-3m3 3l3-3M2 12l3-3m-3 3l3 3M22 12l-3-3m3 3l-3 3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></button>
+      <button class="tool" data-tool="laser" title="Laser Pointer — L (interactive presentation pointer)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="#ef4444"/><circle cx="12" cy="12" r="8" fill="none" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="3 2"/></svg></button>
       <button class="tool" data-tool="pen" title="Pen — P"><svg viewBox="0 0 24 24"><path d="M17 3l4 4L8 20l-5 1 1-5z" fill="currentColor"/></svg></button>
       <button class="tool" data-tool="eraser" title="Eraser — E"><svg viewBox="0 0 24 24"><path d="M7 20h13M5.5 15l8-8.5a2.1 2.1 0 013 0l3 3a2.1 2.1 0 010 3L13 19H9l-3.5-4z" fill="currentColor"/></svg></button>
     </div>
@@ -232,8 +254,49 @@
     <div class="tool-group" id="colorGroup">
       <div id="swatches"></div>
       <div id="noteSwatches" title="Sticky-note colours"></div>
+      <input type="color" id="customColorPicker" class="sw-custom" value="#4f46e5" title="Custom color (Pink, Hex, RGB...)">
     </div>
   </nav>
+
+  <!-- mini-map navigator overlay -->
+  <div id="minimapBox" class="pop card hidden">
+    <div class="mm-header">
+      <span>Navigator</span>
+      <button id="minimapClose" class="mini-btn" title="Close navigator">&times;</button>
+    </div>
+    <canvas id="minimapCanvas" width="200" height="135"></canvas>
+  </div>
+
+  <!-- custom context menu -->
+  <div id="ctxMenu" class="pop card hidden">
+    <button class="menu-item" id="ctxDuplicate">Duplicate (Same Size)</button>
+    <button class="menu-item" id="ctxSetDimensions">Set Custom Size (W × H)…</button>
+    <div class="menu-sep"></div>
+    <div class="ctx-row">
+      <span>Custom Color:</span>
+      <input type="color" id="ctxColorPicker" value="#4f46e5">
+    </div>
+    <div class="menu-sep"></div>
+    <button class="menu-item" id="ctxBringFront">Bring to Front</button>
+    <button class="menu-item" id="ctxSendBack">Send to Back</button>
+    <div class="menu-sep"></div>
+    <button class="menu-item danger" id="ctxDelete">Delete</button>
+  </div>
+
+  <!-- dimension prompt modal -->
+  <div id="dimModal" class="pop card hidden">
+    <h3>Set Object Dimensions</h3>
+    <div class="hp-section">
+      <label class="field-label" for="dimWidth">Width (px)</label>
+      <input type="number" id="dimWidth" min="10" max="4000" placeholder="e.g. 200">
+      <label class="field-label" for="dimHeight">Height (px)</label>
+      <input type="number" id="dimHeight" min="10" max="4000" placeholder="e.g. 150">
+      <div class="row" style="margin-top:14px">
+        <button id="dimApplyBtn" class="primary wide">Apply</button>
+        <button id="dimCancelBtn" class="ghost-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
 
   <!-- bottom bar -->
   <footer id="bottombar">
@@ -243,7 +306,7 @@
     </div>
   </footer>
 
-  <div id="hint">Space/middle-drag to pan · wheel to zoom · double-click to edit · C connects · F adds flow shapes · B adds a sub-board</div>
+  <div id="hint">Space/middle-drag to pan · wheel to zoom · right-click object for options & size · L laser · C connects</div>
 </div>
 
 <!-- floating windows (sub-graphs) live here -->

@@ -13,6 +13,8 @@ No accounts · No database · Boards are plain folders inside `plura/data` · On
 
 ---
 
+<img width="1366" height="686" alt="plura" src="https://github.com/user-attachments/assets/0b44606d-c38e-43fb-a400-9fb2109d2c00" />
+
 ## Quick start
 
 ```bash

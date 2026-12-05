@@ -18,7 +18,7 @@ No accounts · No database · Boards are plain folders inside `plura/data` · On
 ## Quick start
 
 ```bash
-git clone <your-repo-url> plura
+git clone https://github.com/Chintanpatel24/plura.git
 cd plura
 ./start.sh
 ```
